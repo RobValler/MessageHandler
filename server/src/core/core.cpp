@@ -45,7 +45,7 @@ void CCore::ThreadFunc() {
     while(!mExitRequest) {
 
 
-        mpObservable->Notify(MSGID_TWO);
+        //mpObservable->Notify(MSGID_TWO);
 
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }

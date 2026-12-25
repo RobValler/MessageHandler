@@ -9,13 +9,17 @@
 
 #include "iobserver.h"
 #include "iobservable.h"
+#include "types.h"
 
 #include "observer.h"
 
-CTestClient::CTestClient(std::weak_ptr<IObservable> ptr, int ID)
+
+
+CTestClient::CTestClient(std::shared_ptr<IObservable> ptr, int ID, std::vector<std::uint8_t> list)
     : mID(ID)
     , mpClient(std::make_shared<CObserver>())
     , mpServer(ptr)
+    , mList(list)
 { /**/ }
 
 CTestClient::~CTestClient()
@@ -23,7 +27,12 @@ CTestClient::~CTestClient()
 
 void CTestClient::Start() {
 
-    mpServer->Attach(mID, mpClient);
+    SObserverData data;
+    data.id = mID;
+    data.client = mpClient;
+    data.list = mList;
+
+    mpServer->Attach(data);
     pFunc = std::thread(&CTestClient::ThreadFunc, this);
 }
 
@@ -34,9 +43,9 @@ void CTestClient::Stop() {
     pFunc.join();
 }
 
-void CTestClient::Update(int id) {
+void CTestClient::Update(int id, int msgid) {
 
-    mpClient->Update(id);
+    mpClient->Update(id, msgid);
 }
 
 void CTestClient::ThreadFunc() {

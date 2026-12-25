@@ -13,7 +13,7 @@
 #include <atomic>
 #include <memory>
 
-struct SPimpl;
+class IObservable;
 
 class CCore {
 
@@ -22,11 +22,11 @@ public:
     ~CCore();
     void Start();
     void Stop();
-    std::weak_ptr<IObservable> GetHndl();
+    std::shared_ptr<IObservable> GetHndl();
 
 private:
     void ThreadFunc();
     std::thread pFunc;
     std::atomic<bool> mExitRequest{false};
-    std::unique_ptr<SPimpl> pImpl;
+    std::shared_ptr<IObservable> mpObservable;
 };

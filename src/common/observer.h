@@ -17,8 +17,8 @@ public:
     CObserver() =default;
     ~CObserver() =default;
 
-    void Update(int id) override {
-        std::cout << "ID " << std::to_string(id) << " updated" << std::endl;
+    void Update(int id, int msgid) override {
+        std::cout << "Client ID " << std::to_string(id) << " updated with message ID " << std::to_string(msgid) << std::endl;
     }
 
 public:

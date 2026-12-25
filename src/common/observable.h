@@ -10,14 +10,12 @@
  * without the express permission of the copyright holder
  *****************************************************************/
 
+#include "types.h"
+
 #include <vector>
 #include <mutex>
 
-struct SObserverData {
-
-    int id;
-    std::shared_ptr<IObserver> client;
-};
+struct SObserverData;
 
 class CObservable : public IObservable
 {
@@ -26,10 +24,11 @@ public:
     CObservable() =default;
     ~CObservable() =default;
 
-    void Attach(int id, std::shared_ptr<IObserver> ptr) override;
+    void Attach(const SObserverData& data) override;
     void Detach(int id) override;
-    void Notify(int id) override;
+    void Notify(int msgid) override;
     void NotifyAll() override;
+    void Clear() override;
 
 public:
     std::vector<SObserverData> mSubscribeList;

@@ -10,5 +10,5 @@
 class IObserver {
 public:
     ~IObserver(){};
-    virtual void Update(int) =0;
+    virtual void Update(int, int) =0;
 };

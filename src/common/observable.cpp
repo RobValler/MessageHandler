@@ -9,20 +9,19 @@
 #include <algorithm>
 
 #include "observable.h"
+#include "types.h"
 
-void CObservable::Attach(int id, std::shared_ptr<IObserver> ptr) {
+void CObservable::Attach(const SObserverData& data) {
 
-    if(!ptr) {
+    if(!data.client) {
         return;
     }
 
-    SObserverData data;
-    data.id = id;
-    data.client = ptr;
-    std::lock_guard<std::mutex> guard(mmLock);
+    SObserverData local_data = data;
 
+    std::lock_guard<std::mutex> guard(mmLock);
     mSubscribeList.push_back(data);
-    std::cout << "ID " << std::to_string(id) << " attached" << std::endl;
+    std::cout << "ID " << std::to_string(local_data.id) << " attached" << std::endl;
 }
 
 void CObservable::Detach(int id) {
@@ -37,14 +36,18 @@ void CObservable::Detach(int id) {
     std::cout << "ID " << std::to_string(id) << " detached" << std::endl;
 }
 
-void CObservable::Notify(int id) {
+void CObservable::Notify(int msgid) {
 
     std::lock_guard<std::mutex> guard(mmLock);
-    for(const auto& it : mSubscribeList) {
-        if(id == it.id) {
-            it.client->Update(id);
-            break;
+    for(const auto& it_client : mSubscribeList) {
+
+        for(const auto& it_list : it_client.list) {
+            if(msgid == it_list) {
+                it_client.client->Update(it_client.id, msgid);
+                break;
+            }
         }
+        // no break here because we need to check the whole of mSubscribeList
     }
 }
 
@@ -52,4 +55,9 @@ void CObservable::NotifyAll() {
 
     std::lock_guard<std::mutex> guard(mmLock);
     std::cout << "NotifyAll() not implemented yet " << std::endl;
+}
+
+void CObservable::Clear() {
+
+    mSubscribeList.clear();
 }

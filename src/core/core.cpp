@@ -8,19 +8,14 @@
 #include "core.h"
 
 #include "observable.h"
+#include "message_id.h"
 
 #include <chrono>
 
-struct SPimpl {
-
-    std::shared_ptr<IObservable> pObservable;
-};
 
 CCore::CCore()
-    : pImpl(std::make_unique<SPimpl>())
-{
-    pImpl->pObservable = std::make_unique<CObservable>();
-}
+    : mpObservable( std::make_shared<CObservable>())
+{ /**/ }
 
 CCore::~CCore()
 { /**/ }
@@ -32,12 +27,13 @@ void CCore::Start() {
 
 void CCore::Stop() {
 
+    mpObservable->Clear();
     mExitRequest = true;
     pFunc.join();
 }
 
-std::weak_ptr<IObservable> CCore::GetHndl() {
-    return pImpl->pObservable;
+std::shared_ptr<IObservable> CCore::GetHndl() {
+    return mpObservable;
 }
 
 void CCore::ThreadFunc() {
@@ -48,8 +44,8 @@ void CCore::ThreadFunc() {
      // MAIN OPERATIONAL THREAD
     while(!mExitRequest) {
 
-        pImpl->pObservable->Notify(1);
-        pImpl->pObservable->Notify(3);
+
+        mpObservable->Notify(MSGID_TWO);
 
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }

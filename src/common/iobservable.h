@@ -7,14 +7,15 @@
 
 #pragma once
 
-#include <memory>
-
 class IObserver;
+struct SObserverData;
+
 class IObservable {
 public:
     ~IObservable(){};
-    virtual void Attach(int, std::shared_ptr<IObserver>) =0;
+    virtual void Attach(const SObserverData&) =0;
     virtual void Detach(int) =0;
     virtual void Notify(int) =0;
     virtual void NotifyAll() =0;
+    virtual void Clear() =0;
 };
